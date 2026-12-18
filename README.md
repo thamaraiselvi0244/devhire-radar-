@@ -42,7 +42,7 @@ devhire-radar-/
 1. **Clone the repository:**
    ```bash
    git clone https://github.com
-   cd devhire-radar-
+cd devhire-radar-
    ```
 
 2. **Install Python dependencies:**
