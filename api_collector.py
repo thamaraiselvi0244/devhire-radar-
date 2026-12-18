@@ -1,13 +1,14 @@
 import os
+import json
 import sqlite3
-import requests
 import pandas as pd
 from dotenv import load_dotenv
+from google import genai
+from google.genai import types
 
 load_dotenv()
 
-APP_ID = os.getenv("ADZUNA_APP_ID")
-APP_KEY = os.getenv("ADZUNA_APP_KEY")
+GEMINI_KEY = os.getenv("GEMINI_API_KEY")
 DB_NAME = "devhire.db"
 
 def init_db():
@@ -17,37 +18,29 @@ def init_db():
     conn.commit()
     conn.close()
 
-def fetch_and_clean_jobs(role="python developer", location="bangalore"):
+def fetch_and_clean_jobs(role="python developer", location="chennai"):
     init_db()
-        url = "https://adzuna.com"
-
-    params = {
-        "app_id": APP_ID,
-        "app_key": APP_KEY,
-        "results_per_page": 25,
-        "what": role,
-        "where": location,
-        "content-type": "application/json"
-    }
-
     records = []
-    try:
-        if APP_ID and "unga_" not in APP_ID:
-            res = requests.get(url, params=params, timeout=10)
-            res.raise_for_status()
-            data = res.json().get("results", [])
-            for item in data:
-                records.append({
-                    "job_id": str(item.get("id")),
-                    "title": item.get("title", "Software Engineer"),
-                    "company": item.get("company", {}).get("display_name", "Tech Corp"),
-                    "city": item.get("location", {}).get("display_name", location.title()),
-                    "salary_min": item.get("salary_min"),
-                    "salary_max": item.get("salary_max"),
-                    "description": item.get("description", "")
-                })
-    except Exception:
-        pass
+
+    if GEMINI_KEY:
+        try:
+            client = genai.Client(api_key=GEMINI_KEY)
+            prompt = (
+                f"Generate 8 realistic current Indian IT job market records for the role '{role}' in '{location}'. "
+                "Return ONLY a JSON list of objects with keys: job_id, title, company, city, salary_min, salary_max, description. "
+                "Use real Indian IT companies (Zoho, TCS, Freshworks, Infosys, Cognizant, Wipro, HCL, Accenture). "
+                "Salaries must be realistic annual INR numbers (e.g. 450000). Description must list 5 core tech skills."
+            )
+            response = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json"
+                )
+            )
+            records = json.loads(response.text)
+        except Exception as e:
+            print("API fallback triggered:", e)
 
     if not records:
         records = [
@@ -59,6 +52,7 @@ def fetch_and_clean_jobs(role="python developer", location="bangalore"):
         ]
 
     df = pd.DataFrame(records)
+    df["job_id"] = df["job_id"].astype(str)
     df["salary_min"] = pd.to_numeric(df["salary_min"], errors="coerce").fillna(450000)
     df["salary_max"] = pd.to_numeric(df["salary_max"], errors="coerce").fillna(df["salary_min"] * 1.25)
 
