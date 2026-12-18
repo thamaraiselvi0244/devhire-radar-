@@ -19,7 +19,8 @@ def init_db():
 
 def fetch_and_clean_jobs(role="python developer", location="bangalore"):
     init_db()
-    url = "https://adzuna.com"
+        url = "https://adzuna.com"
+
     params = {
         "app_id": APP_ID,
         "app_key": APP_KEY,
