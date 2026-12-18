@@ -36,26 +36,18 @@ devhire-radar-/
 ```
 
 ---
-
-## ⚙️ Run Locally
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com
+⚙️ Run Locally
+Clone the repository:
+git clone https://github.com
 cd devhire-radar-
-   ```
 
-2. **Install Python dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
+2. Install Python dependencies:
 
-3. **Compile the Java engine (Optional):**
-   ```bash
-   javac SkillRanker.java
-   ```
+pip install -r requirements.txt  
+Compile the Java engine (Optional):  
+  
+javac SkillRanker.java  
+Run the Streamlit app:  
+  
+streamlit run app.py
 
-4. **Run the Streamlit app:**
-   ```bash
-   streamlit run app.py
-   ```
